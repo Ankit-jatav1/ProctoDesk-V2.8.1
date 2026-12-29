@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ProctoDesk • Interview review</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#08796b" />
+          <path
+            d="M8 16v4m5-10v16m5-19v15m5-10v5m5-2v2"
+            stroke="white"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+          <path
+            d="m19 26 3 3 7-8"
+            fill="none"
+            stroke="#a4f4ce"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          /></svg
+        >ProctoDesk
+      </div>
+      <span class="crumb">Interview review</span
+      ><button id="logout" hidden>Sign out</button>
+      <button class="push" id="new" hidden>+ New interview</button>
+      <label class="btn push" id="resume" hidden
+        >Resume review<input type="file" id="file" accept=".json"
+      /></label>
+    </header>
+    <main>
+      <p id="message" role="alert"></p>
+      <div id="access" class="panel" hidden>
+        <h2>Reviewer sign-in</h2>
+        <p>Enter the private code provided by your team lead.</p>
+        <form id="login">
+          <input
+            type="password"
+            id="code"
+            aria-label="Reviewer code"
+            autocomplete="off"
+            required
+          /><button class="primary">Sign in</button>
+        </form>
+      </div>
+      <div id="intake" hidden>
+        <div class="intro">
+          <span class="eyebrow">INTERVIEW QUALITY CONTROL</span>
+          <h1>Start a review</h1>
+          <p id="who"></p>
+          <details id="roster" hidden>
+            <summary>Completed this shift</summary>
+            <button id="refresh">Refresh</button>
+            <ol id="people"></ol>
+          </details>
+          <p>
+            Choose a transcript or recording to check what the interviewer
+            asked.
+          </p>
+        </div>
+        <div class="setup">
+          <div class="panel">
+            <h2>Choose your source</h2>
+            <div class="tabs" role="group" aria-label="Input method">
+              <button data-mode="json">Transcript</button
+              ><button data-mode="local">Local Whisper</button
+              ><button data-mode="cloud">AssemblyAI</button>
+            </div>
+            <p id="method"></p>
+            <div id="mediaSource" hidden>
+              <label
+                >Recording source<select id="source">
+                  <option value="file">Audio or video file</option>
+                  <option value="url">Direct recording link (HTTPS)</option>
+                </select></label
+              ><label id="urlWrap" hidden
+                >Direct media URL<input
+                  id="url"
+                  autocomplete="off"
+                  type="url"
+                  placeholder="https://…/recording.mp4"
+              /></label>
+            </div>
+            <div id="cloudOptions" hidden>
+              <label id="keyLabel"
+                >AssemblyAI API key (optional if set in environment)<input
+                  id="key"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="Enter API key for this request" /></label
+              ><label class="consent"
+                ><input id="consent" type="checkbox" /> I have company approval
+                to send this recording to AssemblyAI. Provider usage and
+                retention rules apply.</label
+              >
+            </div>
+            <div id="localOptions" hidden>
+              <label
+                >Whisper model<select id="model">
+                  <option value="small" selected>
+                    Small (recommended CPU starting point)
+                  </option>
+                  <option value="base">Base (faster, lower accuracy)</option>
+                  <option value="medium">Medium (slower)</option>
+                  <option value="large-v3-turbo">
+                    Large v3 Turbo (more resource-intensive)
+                  </option>
+                </select></label
+              >
+              <p class="muted">
+                First use downloads model weights. Local mode has no speaker
+                diarization; request matches require reviewer confirmation.
+              </p>
+            </div>
+            <label class="drop" id="fileWrap"
+              ><svg
+                aria-hidden="true"
+                width="44"
+                height="44"
+                viewBox="0 0 44 44"
+              >
+                <circle cx="22" cy="22" r="22" fill="#d7f2e9" />
+                <path
+                  d="M22 26V12m-6 6 6-6 6 6M12 24v6q0 2 2 2h16q2 0 2-2v-6"
+                  fill="none"
+                  stroke="#08796b"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              ><strong id="fileTitle">Choose timestamped transcript JSON</strong
+              ><span id="filename"
+                >AssemblyAI sentences, utterances or words</span
+              ><span class="btn" id="browse">Browse files</span
+              ><input id="inputFile" type="file" accept=".json"
+            /></label>
+            <div id="pasteBox">
+              <label for="paste">Or paste your transcript</label
+              ><textarea
+                id="paste"
+                autocomplete="off"
+                rows="4"
+                placeholder="00:02 Interviewer: Please share your entire screen.&#10;00:08 Candidate: Sure."
+              ></textarea>
+            </div>
+            <button id="start" class="primary">Analyse transcript</button>
+            <div id="jobMessage" role="status" aria-live="polite"></div>
+          </div>
+          <aside>
+            <h2>How it works</h2>
+            <ol>
+              <li>
+                <strong>Add your interview</strong>
+                <p>
+                  Use a transcript if you have one. Otherwise, choose a
+                  recording method.
+                </p>
+              </li>
+              <li>
+                <strong>Get automatic answers</strong>
+                <p>
+                  Check the inferred interviewer and inspect uncertain answers.
+                </p>
+              </li>
+              <li>
+                <strong>Fill your Excel sheet</strong>
+                <p>
+                  Copy results into Excel and clear the review. Files are
+                  downloaded only on request.
+                </p>
+              </li>
+            </ol>
+            <div class="sample">
+              <strong>First time here?</strong>
+              <p>
+                Explore a sample with speaker B. No upload or API key needed.
+              </p>
+              <button id="demo">Try sample interview →</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div id="workspace" hidden>
+        <div class="bar">
+          <strong>ProctoDesk</strong><span>Automatic interview report</span
+          ><b id="flags"></b><b id="done"></b
+          ><button id="fresh">Clear review</button
+          ><button id="export">Download CSV</button>
+        </div>
+        <div class="box details" id="details"></div>
+        <div class="columns">
+          <div class="stack left">
+            <div class="box recording">
+              <div class="stage">
+                <span>Interview recording</span
+                ><video id="player" controls hidden></video>
+              </div>
+              <div class="tools">
+                <label class="link"
+                  >Attach recording<input
+                    id="media"
+                    type="file"
+                    accept="video/*,audio/*" /></label
+                ><button id="full" hidden>Full screen</button
+                ><button id="transcript">Download transcript</button>
+              </div>
+            </div>
+            <div class="box">
+              <div class="pair">
+                <h2>Transcript</h2>
+                <select id="speaker" aria-label="Select interviewer"></select>
+              </div>
+              <input
+                type="search"
+                placeholder="Search a keyword or phrase…"
+                id="query"
+                aria-label="Search transcript"
+              />
+              <div id="keywords">
+                <button>360</button><button>screen</button><button>join</button
+                ><button>JEE</button><button>score</button><button>paper</button
+                ><button data-q="">Clear</button>
+              </div>
+              <div id="hitSummary" hidden aria-live="polite"></div>
+              <div id="playTools" hidden>
+                <label
+                  ><input type="checkbox" id="follow" checked /> Follow
+                  playback</label
+                ><select aria-label="Playback speed" id="speed">
+                  <option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="1.75">1.75×</option>
+                  <option value="2">2×</option>
+                  <option value="2.5">2.5×</option>
+                  <option value="3">3×</option></select
+                ><small id="syncHelp"></small>
+              </div>
+              <div id="lines"></div>
+            </div>
+          </div>
+          <div class="box checks">
+            <div id="groups"></div>
+            <p id="hint"></p>
+            <div id="checks"></div>
+            <div class="tools">
+              <button id="jump">Next uncertain →</button
+              ><button id="save">Download review JSON</button>
+            </div>
+            <p id="notice" role="status"></p>
+          </div>
+          <div class="stack right">
+            <div id="scores" class="box"></div>
+            <div class="box rating">
+              <label
+                >Interviewer communication<select data-field="Communication">
+                  <option value="">Select rating</option>
+                  <option>3: Professional English only</option>
+                  <option>2: English and Hindi, clear</option>
+                  <option>1: English and Hindi, unclear</option>
+                  <option>0: No clear communication</option>
+                </select></label
+              >
+              <label>Interviewer outlook<input data-field="Outlook" /></label
+              ><label
+                >Remarks<textarea rows="3" data-field="Remarks"></textarea>
+              </label>
+              <label
+                >Additional feedback<textarea
+                  rows="2"
+                  data-field="Additional feedback"
+                ></textarea>
+              </label>
+              <button id="copy">Copy answers for Excel</button>
+              <button id="record" hidden>Add names to shift list</button
+              ><small id="rosterHelp" hidden
+                >Shares only student and proctor names with this team for up to
+                12 hours.</small
+              >
+              <button id="approve">Approve full report</button
+              ><small id="approval">Approval stays in this tab.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
